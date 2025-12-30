@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { padding: 20px; background-color: #f8f9fa; }
+        .container { max-width: 800px; }
+        .card { margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1 class="text-center mb-4">📝 Feedback System</h1>
+
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+            <h4>Submit Your Feedback (API Version)</h4>
+        </div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label for="customerName" class="form-label">Name</label>
+                <input type="text" class="form-control" id="customerName">
+            </div>
+
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email">
+            </div>
+
+            <div class="mb-3">
+                <label for="message" class="form-label">Message</label>
+                <textarea class="form-control" id="message" rows="3"></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="rating" class="form-label">Rating (1-5)</label>
+                <select class="form-control" id="rating">
+                    <option value="">Select Rating</option>
+                    <option value="1">⭐ (1) Poor</option>
+                    <option value="2">⭐⭐ (2) Fair</option>
+                    <option value="3">⭐⭐⭐ (3) Good</option>
+                    <option value="4">⭐⭐⭐⭐ (4) Very Good</option>
+                    <option value="5">⭐⭐⭐⭐⭐ (5) Excellent</option>
+                </select>
+            </div>
+
+            <button onclick="submitFeedback()" class="btn btn-success">Submit Feedback</button>
+
+            <div id="messageDiv" class="alert mt-3" style="display: none;"></div>
+        </div>
+    </div>
+
+    <div class="mt-4 text-center">
+        <a href="/view-feedbacks" class="btn btn-info">View All Feedbacks</a>
+        <a href="/h2-console" target="_blank" class="btn btn-secondary">Open H2 Console</a>
+        <a href="/api/feedbacks" class="btn btn-warning">API Endpoint</a>
+        <button onclick="testAPI()" class="btn btn-dark">Test API</button>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function submitFeedback() {
+        const feedback = {
+            customerName: document.getElementById('customerName').value,
+            email: document.getElementById('email').value,
+            message: document.getElementById('message').value,
+            rating: parseInt(document.getElementById('rating').value)
+        };
+
+        fetch('/api/feedbacks', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(feedback)
+        })
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('messageDiv').style.display = 'block';
+            document.getElementById('messageDiv').className = 'alert alert-success';
+            document.getElementById('messageDiv').innerHTML =
+                '✅ Feedback submitted successfully! ID: ' + data.id;
+
+            // Clear form
+            document.getElementById('customerName').value = '';
+            document.getElementById('email').value = '';
+            document.getElementById('message').value = '';
+            document.getElementById('rating').value = '';
+        })
+        .catch(error => {
+            document.getElementById('messageDiv').style.display = 'block';
+            document.getElementById('messageDiv').className = 'alert alert-danger';
+            document.getElementById('messageDiv').innerHTML = '❌ Error: ' + error;
+        });
+    }
+
+    function testAPI() {
+        fetch('/api/feedbacks')
+            .then(response => response.json())
+            .then(data => {
+                alert('Total feedbacks in database: ' + data.length);
+            });
+    }
+</script>
+</body>
+</html>

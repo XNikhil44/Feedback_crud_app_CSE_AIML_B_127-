@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Feedbacks</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .rating-star { color: gold; }
+        .table-responsive { margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="container mt-4">
+    <h1 class="text-center mb-4">📋 All Feedbacks</h1>
+
+    <a href="/" class="btn btn-primary mb-3">Back to Home</a>
+    <button onclick="loadFeedbacks()" class="btn btn-success mb-3">Refresh Data</button>
+
+    <div id="loading" class="text-center">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p>Loading feedbacks...</p>
+    </div>
+
+    <div id="feedbacksTable" class="table-responsive" style="display: none;">
+        <table class="table table-striped table-bordered">
+            <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Message</th>
+                <th>Rating</th>
+                <th>Submitted At</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="feedbacksBody">
+            <!-- Data will be inserted here by JavaScript -->
+            </tbody>
+        </table>
+    </div>
+
+    <div id="noData" class="alert alert-warning" style="display: none;">
+        No feedbacks found. Submit some feedback first!
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    function loadFeedbacks() {
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('feedbacksTable').style.display = 'none';
+        document.getElementById('noData').style.display = 'none';
+
+        fetch('/api/feedbacks')
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loading').style.display = 'none';
+
+                if (data.length > 0) {
+                    const tbody = document.getElementById('feedbacksBody');
+                    tbody.innerHTML = '';
+
+                    data.forEach(feedback => {
+                        const row = document.createElement('tr');
+
+                        // Generate star rating
+                        let stars = '';
+                        for (let i = 0; i < feedback.rating; i++) {
+                            stars += '⭐';
+                        }
+
+                        // Format date
+                        const date = new Date(feedback.submittedAt);
+                        const formattedDate = date.toLocaleString();
+
+                        row.innerHTML = `
+                            <td>${feedback.id}</td>
+                            <td>${feedback.customerName}</td>
+                            <td>${feedback.email}</td>
+                            <td>${feedback.message}</td>
+                            <td><span class="rating-star">${stars}</span> (${feedback.rating}/5)</td>
+                            <td>${formattedDate}</td>
+                            <td>
+                                <button onclick="deleteFeedback(${feedback.id})" class="btn btn-danger btn-sm">Delete</button>
+                            </td>
+                        `;
+                        tbody.appendChild(row);
+                    });
+
+                    document.getElementById('feedbacksTable').style.display = 'block';
+                } else {
+                    document.getElementById('noData').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                document.getElementById('loading').style.display = 'none';
+                alert('Error loading feedbacks: ' + error);
+            });
+    }
+
+    function deleteFeedback(id) {
+        if (confirm('Are you sure you want to delete this feedback?')) {
+            fetch('/api/feedbacks/' + id, {
+                method: 'DELETE'
+            })
+            .then(response => {
+                if (response.ok) {
+                    alert('Feedback deleted successfully!');
+                    loadFeedbacks();
+                } else {
+                    alert('Error deleting feedback');
+                }
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+            });
+        }
+    }
+
+    // Load feedbacks when page loads
+    window.onload = loadFeedbacks;
+</script>
+</body>
+</html>
